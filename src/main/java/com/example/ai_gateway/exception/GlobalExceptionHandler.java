@@ -10,13 +10,20 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UnsupportedModelException.class)
     public ResponseEntity<ExcepitonBody> handleUnsupportedModelException(UnsupportedModelException ex) {
-        ExcepitonBody body = new ExcepitonBody(ex.getMessage(), 400L);
+        ExcepitonBody body = new ExcepitonBody(ex.getMessage(), 400);
         return ResponseEntity.badRequest().body(body);
     }
 
     @ExceptionHandler(AIClientException.class)
     public ResponseEntity<ExcepitonBody> handleAIClientException(AIClientException ex) {
-        ExcepitonBody body = new ExcepitonBody(ex.getMessage(), 500L);
+        ExcepitonBody body = new ExcepitonBody(ex.getMessage(), 500);
         return ResponseEntity.internalServerError().body(body);
+    }
+
+    @ExceptionHandler(ProviderException.class)
+    public ResponseEntity<ExcepitonBody> handleProviderException(ProviderException ex) {
+        int statusCode = ex.getStatusCode();
+        ExcepitonBody body = new ExcepitonBody(ex.getMessage(), statusCode);
+        return ResponseEntity.status(statusCode).body(body);
     }
 }

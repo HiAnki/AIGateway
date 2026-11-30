@@ -1,6 +1,7 @@
 package com.example.ai_gateway.client;
 
 import com.example.ai_gateway.exception.AIClientException;
+import com.example.ai_gateway.exception.ProviderException;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
@@ -17,6 +18,9 @@ public final class APIClient {
             Map response = restClient.post()
                     .body(body)
                     .retrieve()
+                    .onStatus(status -> status.value() == 429 || status.is5xxServerError(), ((request, res) -> {
+                        throw new ProviderException("AI provider returned an error. Status code: " + res.getStatusCode(), res.getStatusCode().value());
+                    }))
                     .onStatus(HttpStatusCode::isError, (request, res) -> {
                         throw new AIClientException("AI provider returned an error. Status code: " + res.getStatusCode());
                     })
@@ -26,7 +30,7 @@ public final class APIClient {
             }
             return response;
         } catch (ResourceAccessException ex) {
-            throw new AIClientException("Could not reach AI provider: " + ex.getMessage());
+            throw new ProviderException("Could not reach AI provider: " + ex.getMessage(), 504);
         }
     }
 }
