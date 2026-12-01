@@ -3,7 +3,9 @@ package com.example.ai_gateway.provider;
 import com.example.ai_gateway.dto.ChatRequest;
 import com.example.ai_gateway.dto.ChatResponse;
 import com.example.ai_gateway.exception.AIClientException;
+import com.example.ai_gateway.exception.ProviderException;
 import org.springframework.context.annotation.Profile;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -23,10 +25,11 @@ public class DummyFailingAdapter implements providerAdapter {
     private static final String CRASH_MODEL = "dummy-crash";
     private static final List<String> SUPPORTED_MODELS = List.of(FAIL_MODEL, CRASH_MODEL);
 
+    @Retryable(includes = ProviderException.class, maxRetries = 2, delay = 500, multiplier = 2)
     @Override
     public ChatResponse chat(ChatRequest request) {
         if (CRASH_MODEL.equals(request.model())) {
-            throw new IllegalStateException("Dummy adapter crashed on purpose");
+            throw new ProviderException("Dummy adapter crashed on purpose", 500);
         }
         throw new AIClientException("Dummy adapter failed on purpose");
     }

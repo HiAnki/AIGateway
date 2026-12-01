@@ -6,8 +6,10 @@ import com.example.ai_gateway.dto.ChatResponse;
 import com.example.ai_gateway.dto.GroqRequest;
 import com.example.ai_gateway.dto.GroqRequestMessage;
 import com.example.ai_gateway.exception.AIClientException;
+import com.example.ai_gateway.exception.ProviderException;
 import com.example.ai_gateway.util.Constants;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -24,6 +26,7 @@ public class GroqAdapter implements providerAdapter{
         this.restClient = restClient;
     }
 
+    @Retryable(includes = ProviderException.class, maxRetries = 2, delay = 500, multiplier = 2)
     @Override
     public ChatResponse chat(ChatRequest request) {
         GroqRequestMessage message = new GroqRequestMessage("user", request.inputMessage());
