@@ -2,9 +2,9 @@ package com.example.ai_gateway.service;
 
 import com.example.ai_gateway.domains.ApiKey;
 import com.example.ai_gateway.repository.ApiKeyRepository;
+import com.example.ai_gateway.util.Common;
 import org.springframework.stereotype.Service;
 
-import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Map;
@@ -28,21 +28,11 @@ public class APIKeyService {
         apiKey.createdAt = java.time.Instant.now();
         apiKey.status = "active";
         String token = generateToken();
-        apiKey.tokenHash = hashToken(token);
+        apiKey.tokenHash = Common.hashToken(token);
 
         repository.save(apiKey);
 
         return Map.of("apiKey", token, "message", "Copy this API key now. It will not be shown again.");
-    }
-
-    private String hashToken(String token) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(token.getBytes());
-            return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
-        } catch (Exception exception) {
-            throw new RuntimeException("Error occurred while hashing the token.", exception);
-        }
     }
 
     private String generateToken() {
@@ -74,7 +64,7 @@ public class APIKeyService {
     }
 
     public void deleteAPIKey(String token) {
-        String tokenHash = hashToken(token);
+        String tokenHash = Common.hashToken(token);
         ApiKey key = repository.findByTokenHash(tokenHash);
         if (key != null) {
             repository.delete(key);
