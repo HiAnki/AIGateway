@@ -26,4 +26,10 @@ public class GlobalExceptionHandler {
         ExcepitonBody body = new ExcepitonBody(ex.getMessage(), statusCode);
         return ResponseEntity.status(statusCode).body(body);
     }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ExcepitonBody> handleUnauthorizedException(UnauthorizedException ex) {
+        ExcepitonBody body = new ExcepitonBody(ex.getMessage(), 401);
+        return ResponseEntity.status(401).body(body);
+    }
 }
