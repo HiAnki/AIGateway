@@ -2,7 +2,7 @@ package com.example.ai_gateway.controller;
 
 import com.example.ai_gateway.dto.ChatRequest;
 import com.example.ai_gateway.dto.ChatResponse;
-import com.example.ai_gateway.security.Secured;
+import com.example.ai_gateway.security.AppKeyRequired;
 import com.example.ai_gateway.service.ChatService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +22,7 @@ public class ChatController {
     }
 
     @PostMapping("/chat")
-    @Secured
+    @AppKeyRequired
     public ResponseEntity<ChatResponse> chat(@RequestBody ChatRequest request) {
         return new ResponseEntity<>(service.chat(request), HttpStatus.OK);
     }

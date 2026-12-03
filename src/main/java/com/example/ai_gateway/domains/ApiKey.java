@@ -23,6 +23,11 @@ public class ApiKey {
     @Column(name = "created_at", nullable = false)
     public Instant createdAt;
 
-    @Column(name = "expiry_duration_in_seconds", nullable = true)
-    public Long expiryDurationInSeconds;
+    // null means the key never expires
+    @Column(name = "expires_at", nullable = true)
+    public Instant expiresAt;
+
+    public boolean isExpired(Instant now) {
+        return expiresAt != null && !now.isBefore(expiresAt);
+    }
 }

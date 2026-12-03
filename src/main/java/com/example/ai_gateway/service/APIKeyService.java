@@ -6,6 +6,7 @@ import com.example.ai_gateway.util.Common;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
 
@@ -21,11 +22,12 @@ public class APIKeyService {
     public Map<String, Object> createAPIKey(Map<String, Object> request) {
         validateMandatoryFields(request);
         Long expDuration = validateAndGetExpirationDuration(request);
+        Instant now = Instant.now();
 
         ApiKey apiKey = new ApiKey();
         apiKey.appName = request.get("appName").toString();
-        apiKey.expiryDurationInSeconds = expDuration;
-        apiKey.createdAt = java.time.Instant.now();
+        apiKey.createdAt = now;
+        apiKey.expiresAt = expDuration != null ? now.plusSeconds(expDuration) : null;
         apiKey.status = "active";
         String token = generateToken();
         apiKey.tokenHash = Common.hashToken(token);
@@ -42,19 +44,21 @@ public class APIKeyService {
         return "gw_" + Base64.getUrlEncoder().withoutPadding().encodeToString(salt);
     }
 
+    // Returns the expiry duration in seconds, or null if the key should never expire
     private Long validateAndGetExpirationDuration(Map<String, Object> request) {
-        if (request.containsKey("expiryDuration")) {
-            String expiryDuration = request.get("expiryDuration").toString();
-            try {
-                long expiryDurationLong = Long.parseLong(expiryDuration);
-                if (expiryDurationLong <= 0) {
-                    throw new IllegalArgumentException("expiryDuration must be a positive number.");
-                }
-            } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Invalid expiry duration format. Use a number followed by 's', 'm', 'h', or 'd'.");
-            }
+        if (!request.containsKey("expiryDuration")) {
+            return null;
         }
-        return null;
+        long expiryDurationLong;
+        try {
+            expiryDurationLong = Long.parseLong(request.get("expiryDuration").toString());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid expiryDuration. Use a whole number of seconds.");
+        }
+        if (expiryDurationLong <= 0) {
+            throw new IllegalArgumentException("expiryDuration must be a positive number of seconds.");
+        }
+        return expiryDurationLong;
     }
 
     private void validateMandatoryFields(Map<String, Object> request) {
