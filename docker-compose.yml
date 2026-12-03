@@ -8,16 +8,22 @@ services:
       - "3307:3306"
     volumes:
       - ai-gateway-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   app:
     build: .
     env_file: .env
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/ai_gateway
+      db_url: jdbc:mysql://mysql:3306/ai_gateway
     ports:
       - "8080:8080"
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
 
 volumes:
   ai-gateway-data:
