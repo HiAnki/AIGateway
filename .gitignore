@@ -34,3 +34,6 @@ build/
 
 ### api keys ###
 .env
+
+### my notes ###
+notes.txt
