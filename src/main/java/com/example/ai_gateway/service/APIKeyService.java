@@ -1,6 +1,7 @@
 package com.example.ai_gateway.service;
 
 import com.example.ai_gateway.domains.ApiKey;
+import com.example.ai_gateway.exception.InvalidRequestException;
 import com.example.ai_gateway.repository.ApiKeyRepository;
 import com.example.ai_gateway.util.Common;
 import org.springframework.stereotype.Service;
@@ -53,17 +54,17 @@ public class APIKeyService {
         try {
             expiryDurationLong = Long.parseLong(request.get("expiryDuration").toString());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid expiryDuration. Use a whole number of seconds.");
+            throw new InvalidRequestException("Invalid expiryDuration. Use a whole number of seconds.");
         }
         if (expiryDurationLong <= 0) {
-            throw new IllegalArgumentException("expiryDuration must be a positive number of seconds.");
+            throw new InvalidRequestException("expiryDuration must be a positive number of seconds.");
         }
         return expiryDurationLong;
     }
 
     private void validateMandatoryFields(Map<String, Object> request) {
-        if (!request.containsKey("appName")) {
-            throw new IllegalArgumentException("Missing mandatory fields: appName and userId are required.");
+        if (request.get("appName") == null || request.get("appName").toString().isBlank()) {
+            throw new InvalidRequestException("Missing mandatory field: appName is required.");
         }
     }
 

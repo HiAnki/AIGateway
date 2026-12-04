@@ -4,6 +4,7 @@ import com.example.ai_gateway.dto.ChatRequest;
 import com.example.ai_gateway.dto.ChatResponse;
 import com.example.ai_gateway.security.AppKeyRequired;
 import com.example.ai_gateway.service.ChatService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,7 +24,7 @@ public class ChatController {
 
     @PostMapping("/chat")
     @AppKeyRequired
-    public ResponseEntity<ChatResponse> chat(@RequestBody ChatRequest request) {
+    public ResponseEntity<ChatResponse> chat(@Valid @RequestBody ChatRequest request) {
         return new ResponseEntity<>(service.chat(request), HttpStatus.OK);
     }
 }
